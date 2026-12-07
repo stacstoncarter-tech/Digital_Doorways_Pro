@@ -1,6 +1,7 @@
 'use server';
 import {createClient} from '@/lib/supabase/server';
 import {revalidatePath} from 'next/cache';
+import {EXPENSE_CATEGORIES,isExpenseDate} from '@/lib/expenses';
 type State={error:string;success:string};
 async function context(){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return null;const {data:member}=await supabase.from('business_members').select('business_id,role').eq('user_id',user.id).limit(1).maybeSingle();if(!member||!['owner','admin','staff'].includes(member.role))return null;return {supabase,user,member};}
 const value=(f:FormData,k:string,max=240)=>String(f.get(k)||'').trim().slice(0,max);
@@ -27,8 +28,8 @@ export async function addMaintenance(_state:State,f:FormData):Promise<State>{
 }
 export async function addExpense(_state:State,f:FormData):Promise<State>{
  const ctx=await context();if(!ctx)return {error:'Access denied.',success:''};
- const category=value(f,'category',40),description=value(f,'description',1000),vendor=value(f,'vendor',150),incurred_at=value(f,'incurred_at',10),equipment_id=value(f,'equipment_id',40),amount=Number(f.get('amount'));
- if(!['fuel','chemicals','equipment','repairs','insurance','marketing','apparel','software','legal','supplies','labor','other'].includes(category)||!description||!/^\d{4}-\d{2}-\d{2}$/.test(incurred_at)||!Number.isFinite(amount)||amount<=0||(equipment_id&&!/^[0-9a-f-]{36}$/i.test(equipment_id)))return {error:'Check expense details.',success:''};
+ const category=value(f,'category',40),description=value(f,'description',1000),vendor=value(f,'vendor',150),incurred_at=String(f.get('incurred_at')||''),equipment_id=value(f,'equipment_id',40),amount=Number(f.get('amount'));
+ if(!EXPENSE_CATEGORIES.includes(category)||!description||!isExpenseDate(incurred_at)||!Number.isFinite(amount)||amount<=0||!/^\d+(?:\.\d{1,2})?$/.test(String(f.get('amount')||'').trim())||(equipment_id&&!/^[0-9a-f-]{36}$/i.test(equipment_id)))return {error:'Check the expense date, category, description and amount.',success:''};
  const {error}=await ctx.supabase.from('business_expenses').insert({business_id:ctx.member.business_id,created_by:ctx.user.id,category,description,vendor,incurred_at,amount,equipment_id:equipment_id||null});
- if(error)return {error:'Could not save expense.',success:''};revalidatePath('/expenses');return {error:'',success:'Expense recorded.'};
+ if(error)return {error:'Could not save expense.',success:''};revalidatePath('/expenses');revalidatePath('/reports');return {error:'',success:'Expense recorded.'};
 }
