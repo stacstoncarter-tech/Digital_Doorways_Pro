@@ -5,7 +5,7 @@ import {useState} from 'react';
 import {POWER_CLEAN_LOGO} from '@/lib/branding';
 const sections=[
  {name:'Customers & sales',links:[['Customers','/customers'],['Leads & follow-ups','/leads'],['New estimate','/estimates'],['Saved estimates','/estimates/history'],['Contracts & signatures','/agreements']]},
- {name:'Service delivery',links:[['All jobs','/jobs'],['Scheduling calendar','/jobs/calendar'],['Job checklists, hazards & photos','/jobs'],['Customer photo reports','/jobs']]},
+ {name:'Service delivery',links:[['All jobs','/jobs'],['Scheduling calendar','/jobs/calendar'],['Job checklists, hazards & photos','/jobs'],['Customer photo reports','/jobs'],['Google review requests','/reviews']]},
  {name:'Money & operations',links:[['Invoices & payments','/invoices'],['Expenses','/expenses'],['Equipment','/equipment'],['Business reports','/reports'],['Operations command center','/operations']]}
 ];
 export default function GlobalNavigation(){
